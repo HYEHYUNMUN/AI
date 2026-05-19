@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생성형 AI 활용능력 평가 퀴즈</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', 'Noto Sans KR', Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff, #f8f5ff);
+      color: #222;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 18px;
+    }
+    .hero {
+      background: white;
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 16px 40px rgba(72, 89, 140, 0.14);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      color: #3c4ccf;
+    }
+    .subtitle {
+      margin: 0;
+      color: #666;
+      line-height: 1.6;
+    }
+    .status {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .pill {
+      background: #f0f3ff;
+      color: #3c4ccf;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(72, 89, 140, 0.12);
+    }
+    .qtop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .qnum {
+      font-weight: 800;
+      color: #5b63e6;
+    }
+    .progress {
+      flex: 1;
+      height: 10px;
+      background: #edf0ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6574ff, #9d7cff);
+      transition: 0.25s;
+    }
+    .question {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin: 10px 0 22px;
+    }
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+    .choice {
+      width: 100%;
+      border: 2px solid #e5e8ff;
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: left;
+      font-size: 17px;
+      cursor: pointer;
+      transition: 0.2s;
+      line-height: 1.45;
+    }
+    .choice:hover {
+      transform: translateY(-2px);
+      border-color: #8c92ff;
+      background: #f8f9ff;
+    }
+    .choice.correct {
+      border-color: #16a34a;
+      background: #ecfdf3;
+      color: #14532d;
+      font-weight: 800;
+    }
+    .choice.wrong {
+      border-color: #ef4444;
+      background: #fff1f2;
+      color: #7f1d1d;
+      font-weight: 800;
+    }
+    .choice:disabled { cursor: default; }
+    .explain {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 18px;
+      background: #f7f8ff;
+      border-left: 6px solid #6670ff;
+      line-height: 1.7;
+    }
+    .resultText {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .nextBtn, .restartBtn {
+      margin-top: 20px;
+      border: none;
+      background: linear-gradient(90deg, #5865f2, #8f5cf7);
+      color: white;
+      border-radius: 16px;
+      padding: 14px 22px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(88, 101, 242, 0.25);
+    }
+    .nextBtn:hover, .restartBtn:hover { filter: brightness(1.05); }
+    .final {
+      text-align: center;
+      display: none;
+    }
+    .scoreBig {
+      font-size: 54px;
+      font-weight: 900;
+      color: #5865f2;
+      margin: 16px 0 8px;
+    }
+    .message {
+      font-size: 20px;
+      color: #555;
+      line-height: 1.6;
+    }
+    .review {
+      margin-top: 24px;
+      text-align: left;
+      display: grid;
+      gap: 10px;
+    }
+    .reviewItem {
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8f9ff;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 24px; }
+      .hero, .card { padding: 22px; }
+      .question { font-size: 19px; }
+      .choice { font-size: 15px; }
+      .qtop { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>생성형 AI 활용능력 평가 퀴즈</h1>
+      <p class="subtitle">문제를 풀고 답을 선택하면 정답 여부와 해설이 바로 표시됩니다.<br />마지막에는 총점과 다시 풀기 버튼이 나옵니다.</p>
+      <div class="status">
+        <div class="pill">4지선다형</div>
+        <div class="pill">총 <span id="totalCount"></span>문항</div>
+        <div class="pill">현재 점수 <span id="liveScore">0</span>점</div>
+      </div>
+    </section>
+
+    <section class="card" id="quizCard">
+      <div class="qtop">
+        <div class="qnum" id="qnum"></div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+      </div>
+      <div class="question" id="question"></div>
+      <div class="choices" id="choices"></div>
+      <div class="explain" id="explain"></div>
+      <button class="nextBtn" id="nextBtn" style="display:none;">다음 문제</button>
+    </section>
+
+    <section class="card final" id="finalCard">
+      <h2>퀴즈 완료!</h2>
+      <div class="scoreBig" id="finalScore"></div>
+      <p class="message" id="finalMessage"></p>
+      <button class="restartBtn" onclick="restartQuiz()">다시 풀기</button>
+      <div class="review" id="review"></div>
+    </section>
+  </div>
+
+  <script>
+    const quizData = [
+      { q: "AI의 주요 특징으로 가장 적절한 것은?", c: ["단순 계산만 수행한다", "자동화, 코딩 보조, 이미지 생성 등 다양한 작업을 수행한다", "반드시 사람의 명령 없이 독립적으로 행동한다", "인터넷 검색만 가능하다"], a: 1, e: "AI는 단순 계산을 넘어 업무 자동화, 코드 작성 보조, 이미지 생성, 문서 요약, 데이터 분석 등 다양한 작업에 활용된다." },
+      { q: "딥러닝에 대한 설명으로 가장 적절한 것은?", c: ["인간의 감정을 직접 복제하는 기술이다", "인공신경망을 기반으로 데이터를 학습하는 AI 기술이다", "컴퓨터 하드웨어를 조립하는 기술이다", "디지털 미디어 디자인만을 위한 기술이다"], a: 1, e: "딥러닝은 인공신경망을 여러 층으로 구성하여 데이터의 패턴을 학습하는 AI 기술이다. 이미지 인식, 음성 인식, 자연어 처리 등에 활용된다." },
+      { q: "AI가 활용되는 주요 분야로 적절하지 않은 것은?", c: ["의료", "금융", "교육", "수작업만 가능한 전통 공예 분야"], a: 3, e: "AI는 의료, 금융, 교육, 항공, 제조 등 다양한 분야에서 활용된다. 전통 공예도 일부 보조 도구로 AI를 활용할 수 있지만, 보기 중에서는 AI 주요 활용 분야로 가장 부적절하다." },
+      { q: "AI 시스템에서 ‘설명 가능성’이 중요한 이유는 무엇인가?", c: ["AI의 처리 속도를 무조건 높이기 위해", "AI가 스스로 프로그램을 삭제하게 하기 위해", "결과에 대한 이해와 신뢰를 높이기 위해", "AI가 인터넷 연결 없이 작동하게 하기 위해"], a: 2, e: "설명 가능성은 AI가 어떤 근거로 결과를 도출했는지 사람이 이해할 수 있도록 하는 개념이다. 이를 통해 사용자는 AI 결과를 더 신뢰하고 검토할 수 있다." },
+      { q: "인공지능 기술이 사회에 미칠 수 있는 부작용으로 적절한 것은?", c: ["일자리 감소", "개인정보 유출 위험", "편향성 문제", "위의 모두"], a: 3, e: "AI 기술은 효율성을 높이는 장점이 있지만, 일자리 감소, 개인정보 유출, 데이터 편향으로 인한 불공정성 등의 사회적 문제를 일으킬 수 있다." },
+      { q: "AI 모델에서 ‘과소적합’의 의미로 가장 적절한 것은?", c: ["학습 데이터를 지나치게 외운 상태", "학습을 충분히 하지 못해 데이터의 특성을 제대로 학습하지 못한 상태", "데이터가 너무 많은 상태", "모델이 이미지를 생성하지 못하는 상태"], a: 1, e: "과소적합은 모델이 데이터의 패턴을 충분히 학습하지 못한 상태를 말한다. 이 경우 학습 데이터와 새로운 데이터 모두에서 성능이 낮게 나타날 수 있다." },
+      { q: "인공지능 연구 역사에서 ‘튜링 테스트’의 목적은 무엇인가?", c: ["컴퓨터의 저장 용량을 측정하기 위해", "기계가 인간과 비슷한 지능을 보이는지 평가하기 위해", "인터넷 속도를 측정하기 위해", "데이터베이스 성능을 비교하기 위해"], a: 1, e: "튜링 테스트는 기계가 사람과 구별하기 어려울 정도로 지능적인 대화를 할 수 있는지를 평가하기 위한 시험이다." },
+      { q: "신경망에서 은닉층의 역할로 가장 적절한 것은?", c: ["사용자가 직접 입력하는 화면을 제공한다", "입력층과 출력층 사이에서 중간 정보를 처리한다", "컴퓨터 전원을 관리한다", "결과를 종이에 출력한다"], a: 1, e: "은닉층은 입력층에서 받은 데이터를 처리하고 특징을 추출하여 출력층으로 전달하는 역할을 한다." },
+      { q: "추천 시스템에서 주로 사용되는 기술은 무엇인가?", c: ["협업 필터링", "수동 정렬", "무작위 선택", "파일 압축"], a: 0, e: "협업 필터링은 사용자들의 행동 패턴이나 선호도를 바탕으로 관심 있을 만한 항목을 추천하는 기술이다." },
+      { q: "자율주행차 기술에서 AI가 주로 수행하는 역할로 적절한 것은?", c: ["주변 환경 인식", "경로 계획", "위험 판단", "위의 모두"], a: 3, e: "자율주행차의 AI는 카메라와 센서 데이터를 분석해 주변 환경을 인식하고, 이동 경로를 계획하며, 위험 상황을 판단하는 역할을 한다." },
+      { q: "AI 모델의 ‘과적합’을 방지하기 위한 방법으로 적절한 것은?", c: ["학습 데이터를 무조건 줄인다", "모델이 학습한 내용을 모두 삭제한다", "데이터 증강, 정규화, 조기 종료 등을 활용한다", "테스트 데이터를 학습 데이터로 모두 합친다"], a: 2, e: "과적합은 모델이 학습 데이터에 지나치게 맞춰져 새로운 데이터에서 성능이 떨어지는 상태이다. 이를 방지하기 위해 데이터 증강, 정규화, 조기 종료 등의 방법을 사용할 수 있다." },
+      { q: "자연어 처리에서 ‘토큰화’란 무엇인가?", c: ["텍스트를 의미 있는 단위로 나누는 과정", "이미지를 확대하는 과정", "음성을 녹음하는 과정", "데이터를 삭제하는 과정"], a: 0, e: "토큰화는 문장이나 문단을 단어, 문장, 형태소 등 의미 있는 단위로 나누는 과정이다. 자연어 처리의 기본 단계 중 하나이다." },
+      { q: "AI 윤리 강령에서 ‘책임성’의 의미로 가장 적절한 것은?", c: ["AI가 스스로 모든 책임을 지는 것", "AI가 내린 결정에 대한 책임 소재를 명확히 하는 것", "AI 사용을 전면 금지하는 것", "AI의 처리 속도를 높이는 것"], a: 1, e: "책임성은 AI의 판단이나 결과로 문제가 발생했을 때 누가 책임을 져야 하는지 명확히 하는 것을 의미한다." },
+      { q: "AI 기술 중 ‘컴퓨터 비전’이 주로 다루는 데이터는 무엇인가?", c: ["이미지 및 영상 데이터", "날씨 데이터만", "전기 요금 데이터만", "문자 비밀번호만"], a: 0, e: "컴퓨터 비전은 AI가 이미지나 영상 속의 객체, 사람, 글자, 장면 등을 인식하고 분석하는 기술이다." },
+      { q: "AI에서 ‘전이 학습’의 장점은 무엇인가?", c: ["이미 학습된 모델의 일부를 재활용해 학습 시간을 줄일 수 있다", "데이터를 전혀 사용하지 않아도 된다", "모델이 자동으로 하드웨어를 교체한다", "AI가 윤리 문제를 모두 해결한다"], a: 0, e: "전이 학습은 기존에 학습된 모델의 지식을 새로운 문제에 활용하는 방식이다. 처음부터 학습하는 것보다 시간과 데이터 사용을 줄일 수 있다." },
+      { q: "AI에서 ‘하이퍼파라미터’란 무엇인가?", c: ["학습 전에 사람이 설정하는 조정 변수", "학습 후 자동으로 삭제되는 데이터", "AI가 생성한 이미지 파일", "사용자의 이메일 주소"], a: 0, e: "하이퍼파라미터는 학습률, 배치 크기, 은닉층 수처럼 모델 학습 전에 사람이 설정하는 값이다. 모델 성능에 큰 영향을 줄 수 있다." },
+      { q: "AI 프로젝트 기획에서 ‘문제 정의’ 단계의 핵심은 무엇인가?", c: ["사용할 색상을 먼저 정하는 것", "해결할 문제를 명확하게 규정하는 것", "모든 데이터를 삭제하는 것", "모델 이름을 멋지게 짓는 것"], a: 1, e: "문제 정의 단계에서는 AI로 해결하려는 문제가 무엇인지, 목표가 무엇인지, 어떤 결과가 필요한지를 명확히 해야 한다." },
+      { q: "머신러닝에서 교차 검증의 목적은 무엇인가?", c: ["모델의 일반화 성능을 평가하기 위해", "컴퓨터 화면 밝기를 조절하기 위해", "데이터를 무작위로 삭제하기 위해", "결과를 그림으로만 표현하기 위해"], a: 0, e: "교차 검증은 데이터를 여러 부분으로 나누어 반복적으로 학습과 검증을 수행하는 방법이다. 모델이 새로운 데이터에서도 잘 작동하는지 평가하는 데 사용된다." },
+      { q: "AI 도구 사용 시 데이터 라벨링이 필요한 이유는 무엇인가?", c: ["지도학습에서 정답 정보를 알려주기 위해", "컴퓨터를 빠르게 종료하기 위해", "이미지를 압축하기 위해", "인터넷 검색 기록을 저장하기 위해"], a: 0, e: "데이터 라벨링은 데이터에 정답이나 의미를 붙이는 작업이다. 지도학습에서는 모델이 입력과 정답의 관계를 학습하기 위해 라벨이 필요하다." },
+      { q: "헬스케어 분야에서 AI가 주로 수행하는 업무는 무엇인가?", c: ["질병 진단 및 치료 지원", "영화 예고편 제작만", "주식 자동 매수만", "게임 캐릭터 꾸미기만"], a: 0, e: "헬스케어 분야에서 AI는 의료 영상 분석, 질병 예측, 진단 보조, 치료 계획 지원 등에 활용된다." },
+      { q: "금융 분야에서 AI가 활용되는 대표적인 용도는 무엇인가?", c: ["위험 분석 및 사기 탐지", "음식 조리", "도로 포장", "악기 조율"], a: 0, e: "금융 분야에서 AI는 대출 위험 분석, 이상 거래 탐지, 사기 방지, 투자 분석 등에 활용된다." },
+      { q: "AI가 스마트 시티 구현에 기여하는 방식으로 적절한 것은?", c: ["교통 흐름 최적화 및 환경 모니터링", "도시의 모든 사람을 감시하기 위해서만 사용", "건물을 자동으로 철거하기 위해 사용", "모든 행정 결정을 무작위로 처리"], a: 0, e: "스마트 시티에서 AI는 교통량 분석, 신호 체계 최적화, 에너지 관리, 환경 모니터링 등에 활용되어 도시 운영 효율을 높인다." },
+      { q: "AI가 제조업에서 크게 기여하는 분야는 무엇인가?", c: ["공정 자동화 및 품질관리", "종이 문서 보관만", "직원 복장 선택", "사무실 인테리어 결정만"], a: 0, e: "제조업에서 AI는 생산 공정 자동화, 불량품 검사, 설비 고장 예측, 품질관리 등에 활용된다." },
+      { q: "AI를 활용한 ‘예측 분석’의 최종 목표는 무엇인가?", c: ["미래 결과 예측 및 의사결정 지원", "데이터를 모두 삭제하는 것", "이미지만 생성하는 것", "컴퓨터 이름을 바꾸는 것"], a: 0, e: "예측 분석은 과거 데이터를 바탕으로 미래의 결과나 경향을 예측하고, 더 나은 의사결정을 돕는 것을 목표로 한다." },
+      { q: "AI 윤리 측면에서 ‘투명성’의 요구사항으로 가장 적절한 것은?", c: ["AI 운영 및 결정 과정을 공개하고 이해 가능하게 하는 것", "AI의 내부 구조를 모두 비밀로 하는 것", "AI 사용자를 기록하지 않는 것", "AI가 항상 정답만 낸다고 주장하는 것"], a: 0, e: "투명성은 AI가 어떤 데이터와 기준으로 작동하고 결정을 내리는지 사용자가 이해할 수 있도록 하는 것을 의미한다." },
+      { q: "AI 프로젝트에서 데이터 수집 시 고려해야 할 주요 사항은 무엇인가?", c: ["데이터의 품질, 양, 적합성", "데이터 파일 이름의 길이만", "컴퓨터 배경화면 색상", "데이터 저장 폴더 아이콘"], a: 0, e: "AI 모델의 성능은 데이터의 품질에 크게 좌우된다. 따라서 충분한 양의 적합한 데이터를 정확하고 공정하게 수집하는 것이 중요하다." },
+      { q: "AI 활용능력지도사가 갖추어야 할 가장 중요한 역량은 무엇인가?", c: ["AI 기본 개념과 활용 실무 능력", "고급 수학 논문 작성 능력만", "컴퓨터 부품 조립 능력만", "디자인 감각만"], a: 0, e: "AI 활용능력지도사는 AI의 기본 개념을 이해하고, 실제 교육·업무·생활 현장에서 AI 도구를 적절히 활용하고 안내할 수 있어야 한다." },
+      { q: "AI에서 프롬프트 엔지니어링이란 무엇인가?", c: ["AI 언어 모델에 입력하는 효과적인 명령어를 설계하는 것", "컴퓨터 전원을 켜는 방법", "이미지를 수동으로 색칠하는 것", "데이터를 모두 암호화하는 것"], a: 0, e: "프롬프트 엔지니어링은 AI가 원하는 결과를 잘 생성하도록 명령문, 조건, 예시, 출력 형식 등을 설계하는 기술이다." },
+      { q: "AI가 사회적 이슈가 되는 이유로 적절한 것은?", c: ["편향된 데이터 사용으로 불공정성이 발생할 수 있기 때문", "AI가 항상 완벽하기 때문", "AI가 인터넷을 전혀 사용하지 않기 때문", "AI는 사회와 관련이 없기 때문"], a: 0, e: "AI는 학습 데이터에 포함된 편향을 그대로 반영할 수 있다. 이로 인해 차별적 결과나 불공정한 판단이 발생할 수 있어 사회적 논의가 필요하다." },
+      { q: "음성 인식 AI가 주로 처리하는 데이터 유형은 무엇인가?", c: ["오디오 신호", "종이 문서", "건축 자재", "음식 재료"], a: 0, e: "음성 인식 AI는 사람의 말소리와 같은 오디오 신호를 분석하여 문자나 명령으로 변환한다." },
+      { q: "AI 챗봇의 대표적인 장점은 무엇인가?", c: ["24시간 고객 상담이 가능하다", "반드시 사람보다 감정이 풍부하다", "인터넷 없이 모든 질문에 답할 수 있다", "모든 법적 책임을 대신 진다"], a: 0, e: "AI 챗봇은 시간과 장소의 제약 없이 반복적인 문의에 응답할 수 있어 고객 상담 자동화에 유용하다." },
+      { q: "AI 윤리 가이드라인에서 ‘프라이버시 보호’의 의미는 무엇인가?", c: ["개인정보가 무단으로 사용되지 않도록 보장하는 것", "모든 데이터를 공개하는 것", "사용자의 이름을 자동으로 변경하는 것", "AI 결과를 무조건 숨기는 것"], a: 0, e: "프라이버시 보호는 개인의 정보가 동의 없이 수집, 저장, 분석, 공개되지 않도록 관리하는 것을 의미한다." },
+      { q: "AI 시스템 개발에서 ‘데이터 증강’의 효과로 적절한 것은?", c: ["데이터 다양성을 높여 과적합을 줄이는 데 도움을 준다", "데이터를 모두 삭제한다", "모델 학습을 반드시 실패하게 한다", "AI의 전원을 자동으로 끈다"], a: 0, e: "데이터 증강은 기존 데이터를 변형하거나 확장하여 학습 데이터의 다양성을 높이는 방법이다. 이를 통해 모델이 특정 데이터에만 치우치는 과적합을 줄일 수 있다." },
+      { q: "AI 프로젝트를 현실에 적용할 때 가장 중요한 고려 사항은 무엇인가?", c: ["데이터 품질과 윤리성", "로고 색상만", "프로그램 이름만", "사용자의 취향만"], a: 0, e: "AI 프로젝트가 실제 환경에서 안전하고 효과적으로 작동하려면 데이터 품질, 개인정보 보호, 편향성, 책임성 등 윤리적 요소를 함께 고려해야 한다." }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    const userAnswers = [];
+
+    const totalCount = document.getElementById('totalCount');
+    const liveScore = document.getElementById('liveScore');
+    const qnum = document.getElementById('qnum');
+    const bar = document.getElementById('bar');
+    const question = document.getElementById('question');
+    const choices = document.getElementById('choices');
+    const explain = document.getElementById('explain');
+    const nextBtn = document.getElementById('nextBtn');
+    const quizCard = document.getElementById('quizCard');
+    const finalCard = document.getElementById('finalCard');
+    const finalScore = document.getElementById('finalScore');
+    const finalMessage = document.getElementById('finalMessage');
+    const review = document.getElementById('review');
+
+    totalCount.textContent = quizData.length;
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizData[current];
+      qnum.textContent = `${current + 1} / ${quizData.length}`;
+      bar.style.width = `${(current / quizData.length) * 100}%`;
+      question.textContent = item.q;
+      choices.innerHTML = '';
+      explain.style.display = 'none';
+      explain.innerHTML = '';
+      nextBtn.style.display = 'none';
+      nextBtn.textContent = current === quizData.length - 1 ? '결과 보기' : '다음 문제';
+
+      item.c.forEach((choiceText, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.innerHTML = `<strong>${['①','②','③','④'][index]}</strong> ${choiceText}`;
+        btn.onclick = () => selectAnswer(index, btn);
+        choices.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      const item = quizData[current];
+      const isCorrect = index === item.a;
+      if (isCorrect) score++;
+      userAnswers[current] = index;
+      liveScore.textContent = score;
+
+      document.querySelectorAll('.choice').forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === item.a) btn.classList.add('correct');
+        if (i === index && !isCorrect) btn.classList.add('wrong');
+      });
+
+      explain.style.display = 'block';
+      explain.innerHTML = `
+        <div class="resultText">${isCorrect ? '정답입니다! 🎉' : '아쉬워요! 다시 확인해 봐요.'}</div>
+        <strong>정답:</strong> ${['①','②','③','④'][item.a]} ${item.c[item.a]}<br />
+        <strong>해설:</strong> ${item.e}
+      `;
+      nextBtn.style.display = 'inline-block';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (current < quizData.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        showFinal();
+      }
+    });
+
+    function showFinal() {
+      bar.style.width = '100%';
+      quizCard.style.display = 'none';
+      finalCard.style.display = 'block';
+      const percent = Math.round((score / quizData.length) * 100);
+      finalScore.textContent = `${score} / ${quizData.length}점`;
+      finalMessage.textContent = percent >= 90 ? '훌륭해요! AI 개념을 매우 잘 이해하고 있어요.' : percent >= 70 ? '좋아요! 중요한 개념을 잘 익혔어요.' : percent >= 50 ? '괜찮아요! 해설을 보며 다시 복습해 보세요.' : '처음부터 천천히 다시 풀어보면 더 좋아질 거예요.';
+
+      review.innerHTML = '<h3>오답 확인</h3>';
+      let wrongCount = 0;
+      quizData.forEach((item, i) => {
+        if (userAnswers[i] !== item.a) {
+          wrongCount++;
+          const div = document.createElement('div');
+          div.className = 'reviewItem';
+          div.innerHTML = `<strong>${i + 1}. ${item.q}</strong><br>내 답: ${userAnswers[i] === undefined ? '미선택' : ['①','②','③','④'][userAnswers[i]] + ' ' + item.c[userAnswers[i]]}<br>정답: ${['①','②','③','④'][item.a]} ${item.c[item.a]}`;
+          review.appendChild(div);
+        }
+      });
+      if (wrongCount === 0) review.innerHTML = '<h3>모든 문제를 맞혔어요! 👏</h3>';
+    }
+
+    function restartQuiz() {
+      current = 0;
+      score = 0;
+      answered = false;
+      userAnswers.length = 0;
+      liveScore.textContent = '0';
+      finalCard.style.display = 'none';
+      quizCard.style.display = 'block';
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
